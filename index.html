@@ -1,662 +1,514 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>DR_TABAKA</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://telegram.org/js/telegram-web-app.js"></script>
-    <script>
-        tailwind.config = {
-            darkMode: 'class'
-        };
-    </script>
-    <style>
-        @keyframes fireGlow {
-            0%, 100% { filter: drop-shadow(0 0 12px rgba(249, 115, 22, 0.35)); }
-            50% { filter: drop-shadow(0 0 22px rgba(234, 88, 12, 0.65)); }
-        }
-        .brand-glow {
-            animation: fireGlow 3s infinite ease-in-out;
-        }
-        .no-scrollbar::-webkit-scrollbar {
-            display: none;
-        }
-        .no-scrollbar {
-            -ms-overflow-style: none;
-            scrollbar-width: none;
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DR_TABAKA</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script>
+    tailwind.config = { darkMode: 'class' };
+  </script>
+  <style>
+    @keyframes fireGlow {
+      0%, 100% { filter: drop-shadow(0 0 12px rgba(249, 115, 22, 0.35)); }
+      50% { filter: drop-shadow(0 0 22px rgba(234, 88, 12, 0.65)); }
+    }
+    .brand-glow { animation: fireGlow 3s infinite ease-in-out; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
 </head>
 <body class="bg-stone-100 text-slate-900 dark:bg-gradient-to-br dark:from-zinc-950 dark:via-stone-900 dark:to-orange-950/40 dark:text-slate-100 min-h-screen flex flex-col font-sans transition-colors duration-200">
-
-    <header class="bg-white/95 dark:bg-zinc-900/90 backdrop-blur-md border-b border-stone-200 dark:border-zinc-800 sticky top-0 z-20 shadow-md">
-        <div class="max-w-md mx-auto px-4 pt-3.5 pb-3">
-            <div class="flex items-center justify-between mb-2.5">
-                <div class="inline-flex rounded-xl bg-stone-200/80 dark:bg-zinc-800 p-1 border border-stone-300 dark:border-zinc-700">
-                    <button id="lang-ru" onclick="setLang('ru')" class="px-2.5 py-1 rounded-lg text-xs font-bold transition">RU</button>
-                    <button id="lang-uz" onclick="setLang('uz')" class="px-2.5 py-1 rounded-lg text-xs font-bold transition">UZ</button>
-                </div>
-
-                <button onclick="openBranchesModal()" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-bold bg-orange-500/15 hover:bg-orange-500/25 text-orange-700 dark:text-orange-300 border border-orange-500/30 transition">
-                    <span>📍</span>
-                    <span id="branches-btn-text">Филиалы</span>
-                </button>
-
-                <button id="theme-toggle" onclick="toggleTheme()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-stone-200/80 hover:bg-stone-300/80 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-slate-800 dark:text-slate-200 border border-stone-300 dark:border-zinc-700 transition">
-                    <span id="theme-icon">☀️</span>
-                    <span id="theme-label">Светлая</span>
-                </button>
-            </div>
-
-            <div class="text-center">
-                <div class="inline-flex items-center gap-2 brand-glow">
-                    <span class="text-2xl">🍗</span>
-                    <h1 class="text-2xl sm:text-3xl font-black tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-orange-600 via-amber-500 to-red-600 dark:from-orange-400 dark:via-amber-300 dark:to-red-500">DR_TABAKA</h1>
-                </div>
-                <p id="header-subtitle" class="text-xs text-stone-500 dark:text-zinc-400 mt-0.5">Сочная курица табака и гриль • Доставка и самовывоз</p>
-            </div>
+  <header class="bg-white/95 dark:bg-zinc-900/90 backdrop-blur-md border-b border-stone-200 dark:border-zinc-800 sticky top-0 z-20 shadow-md">
+    <div class="max-w-md mx-auto px-4 pt-3.5 pb-3">
+      <div class="flex items-center justify-between mb-2.5">
+        <div class="inline-flex rounded-xl bg-stone-200/80 dark:bg-zinc-800 p-1 border border-stone-300 dark:border-zinc-700">
+          <button id="langRu" type="button" onclick="setLang('ru')" class="px-2.5 py-1 rounded-lg text-xs font-bold transition">RU</button>
+          <button id="langUz" type="button" onclick="setLang('uz')" class="px-2.5 py-1 rounded-lg text-xs font-bold transition">UZ</button>
         </div>
 
-        <div id="categories-tabs" class="max-w-md mx-auto px-4 pb-3 flex gap-2 overflow-x-auto no-scrollbar"></div>
-    </header>
-
-    <main class="flex-1 max-w-md w-full mx-auto p-4 pb-28">
-        <div id="menu-container" class="space-y-6">
-            <div id="loading-text" class="text-center py-12 text-orange-600 dark:text-orange-400 font-semibold animate-pulse">Загрузка меню...</div>
+        <div class="text-center">
+          <div class="text-lg font-black tracking-wider text-orange-600 dark:text-orange-400 brand-glow">DR_TABAKA</div>
+          <div id="statusBadge" class="text-[11px] text-stone-500 dark:text-stone-400"></div>
         </div>
-    </main>
 
-    <div id="cart-bar" class="hidden fixed bottom-0 left-0 right-0 bg-white/95 dark:bg-zinc-900/95 backdrop-blur-lg border-t border-stone-200 dark:border-zinc-800 p-4 shadow-2xl z-30">
-        <div class="max-w-md mx-auto flex items-center justify-between gap-3">
-            <div>
-                <div id="cart-count-label" class="text-[11px] font-bold text-stone-500 dark:text-zinc-400 uppercase tracking-wider">В корзине: 0 шт</div>
-                <div id="cart-total-sum" class="font-black text-orange-600 dark:text-orange-400 text-base">0 сум</div>
-            </div>
-            <button onclick="openCheckoutModal()" class="bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-400 hover:to-amber-400 text-zinc-950 font-black px-6 py-3.5 rounded-2xl shadow-lg shadow-orange-500/25 transition transform active:scale-95 flex items-center gap-2">
-                <span id="checkout-btn-text">Оформить заказ</span>
-                <span>➔</span>
-            </button>
-        </div>
+        <button id="themeBtn" type="button" onclick="toggleTheme()" class="w-9 h-9 rounded-xl bg-stone-200/80 dark:bg-zinc-800 border border-stone-300 dark:border-zinc-700 flex items-center justify-center text-sm font-bold">☀️</button>
+      </div>
+
+      <div id="categoriesBar" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
     </div>
+  </header>
 
-    <div id="branches-modal" class="hidden fixed inset-0 bg-black/75 backdrop-blur-sm z-40 flex items-end sm:items-center justify-center p-0 sm:p-4">
-        <div class="bg-white dark:bg-zinc-900 border border-stone-200 dark:border-zinc-800 w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl space-y-4 max-h-[85vh] overflow-y-auto">
-            <div class="flex items-center justify-between border-b border-stone-200 dark:border-zinc-800 pb-3">
-                <h3 id="branches-modal-title" class="text-lg font-extrabold text-slate-900 dark:text-white">📍 Наши филиалы</h3>
-                <button onclick="closeBranchesModal()" class="w-8 h-8 rounded-full bg-stone-100 dark:bg-zinc-800 text-stone-500 dark:text-zinc-400 flex items-center justify-center">✕</button>
-            </div>
-            <div id="branches-list-container" class="space-y-3"></div>
-        </div>
+  <main class="max-w-md w-full mx-auto px-4 py-4 flex-1 pb-28 space-y-5">
+    <section id="menuContainer" class="space-y-4"></section>
+
+    <section class="bg-white dark:bg-zinc-900/90 rounded-2xl p-4 border border-stone-200 dark:border-zinc-800 shadow-sm space-y-2.5">
+      <h2 id="branchesTitle" class="text-sm font-extrabold uppercase tracking-wide text-orange-600 dark:text-orange-400"></h2>
+      <div id="branchesList" class="space-y-2 text-xs"></div>
+    </section>
+
+    <section class="bg-white dark:bg-zinc-900/90 rounded-2xl p-4 border border-stone-200 dark:border-zinc-800 shadow-sm space-y-3">
+      <h2 id="orderTitle" class="text-sm font-extrabold uppercase tracking-wide text-orange-600 dark:text-orange-400"></h2>
+      <input id="customerName" type="text" class="w-full px-3.5 py-2.5 rounded-xl bg-stone-100 dark:bg-zinc-800 border border-stone-300 dark:border-zinc-700 text-sm outline-none focus:border-orange-500" />
+      <input id="customerPhone" type="tel" class="w-full px-3.5 py-2.5 rounded-xl bg-stone-100 dark:bg-zinc-800 border border-stone-300 dark:border-zinc-700 text-sm outline-none focus:border-orange-500" />
+      <select id="branchSelect" class="w-full px-3.5 py-2.5 rounded-xl bg-stone-100 dark:bg-zinc-800 border border-stone-300 dark:border-zinc-700 text-sm outline-none focus:border-orange-500"></select>
+      <input id="customerComment" type="text" class="w-full px-3.5 py-2.5 rounded-xl bg-stone-100 dark:bg-zinc-800 border border-stone-300 dark:border-zinc-700 text-sm outline-none focus:border-orange-500" />
+      <button id="submitOrderBtn" type="button" onclick="submitOrder()" class="w-full py-3 rounded-xl bg-orange-600 hover:bg-orange-500 active:scale-[0.99] text-white font-extrabold text-sm shadow-lg shadow-orange-600/25 transition"></button>
+      <div id="orderFeedback" class="text-xs font-medium text-center"></div>
+    </section>
+  </main>
+
+  <div id="cartBar" class="fixed bottom-3 left-0 right-0 z-30 px-4 pointer-events-none hidden">
+    <div class="max-w-md mx-auto pointer-events-auto bg-zinc-900 text-white border border-orange-500/40 rounded-2xl px-4 py-3 shadow-2xl flex items-center justify-between gap-3">
+      <div>
+        <div id="cartCountLabel" class="text-xs text-stone-300"></div>
+        <div id="cartTotalLabel" class="text-base font-black text-orange-400"></div>
+      </div>
+      <a href="#orderTitle" id="goOrderBtn" class="px-4 py-2 rounded-xl bg-orange-600 hover:bg-orange-500 text-xs font-extrabold whitespace-nowrap"></a>
     </div>
+  </div>
 
-    <div id="checkout-modal" class="hidden fixed inset-0 bg-black/75 backdrop-blur-sm z-40 flex items-end sm:items-center justify-center p-0 sm:p-4">
-        <div class="bg-white dark:bg-zinc-900 border border-stone-200 dark:border-zinc-800 w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl space-y-4 max-h-[92vh] overflow-y-auto">
-            <div class="flex items-center justify-between border-b border-stone-200 dark:border-zinc-800 pb-3">
-                <div>
-                    <h3 id="modal-title" class="text-lg font-extrabold text-slate-900 dark:text-white">Ваш заказ</h3>
-                    <p id="modal-total-info" class="text-xs text-orange-600 dark:text-orange-400 font-bold"></p>
-                </div>
-                <button onclick="closeCheckoutModal()" class="w-8 h-8 rounded-full bg-stone-100 dark:bg-zinc-800 text-stone-500 dark:text-zinc-400 flex items-center justify-center">✕</button>
-            </div>
+  <script>
+    const BACKEND_URL = "https://muhamadali123.pythonanywhere.com";
 
-            <div id="cart-items-review" class="space-y-2 bg-stone-100 dark:bg-zinc-800/70 p-3 rounded-2xl border border-stone-200 dark:border-zinc-700/70 max-h-40 overflow-y-auto"></div>
+    const I18N = {
+      ru: {
+        allCategories: "Все блюда",
+        loading: "Загрузка...",
+        online: "Онлайн",
+        offline: "Локальное меню",
+        branches: "Наши филиалы",
+        order: "Оформление заказа",
+        namePh: "Ваше имя",
+        phonePh: "Телефон (+998...)",
+        commentPh: "Комментарий к заказу",
+        add: "В корзину",
+        sum: "сум",
+        items: "позиций",
+        total: "Итого",
+        toOrder: "К заказу",
+        emptyCart: "Добавьте хотя бы одно блюдо в корзину.",
+        fillFields: "Укажите имя и телефон.",
+        sendBtn: "Отправить заказ",
+        sentToTg: "Заказ передан в Telegram!",
+        openManager: "Заказ сформирован. Напишите менеджеру @"
+      },
+      uz: {
+        allCategories: "Barcha taomlar",
+        loading: "Yuklanmoqda...",
+        online: "Onlayn",
+        offline: "Mahalliy menyu",
+        branches: "Bizning filiallar",
+        order: "Buyurtma berish",
+        namePh: "Ismingiz",
+        phonePh: "Telefon (+998...)",
+        commentPh: "Buyurtmaga izoh",
+        add: "Savatga",
+        sum: "so'm",
+        items: "ta mahsulot",
+        total: "Jami",
+        toOrder: "Buyurtmaga",
+        emptyCart: "Avval savatga kamida bitta taom qo'shing.",
+        fillFields: "Ism va telefon raqamini kiriting.",
+        sendBtn: "Buyurtma yuborish",
+        sentToTg: "Buyurtma Telegramga yuborildi!",
+        openManager: "Buyurtma tayyor. Menejer bilan bog'laning @"
+      }
+    };
 
-            <div>
-                <label id="label-delivery-type" class="block text-xs font-semibold text-stone-600 dark:text-zinc-400 mb-1.5">Способ получения:</label>
-                <div class="grid grid-cols-2 gap-2 bg-stone-100 dark:bg-zinc-800 p-1 rounded-2xl border border-stone-200 dark:border-zinc-700">
-                    <button type="button" id="mode-delivery-btn" onclick="setOrderMode('delivery')" class="py-2.5 rounded-xl text-xs font-extrabold transition">
-                        🚚 Доставка
-                    </button>
-                    <button type="button" id="mode-pickup-btn" onclick="setOrderMode('pickup')" class="py-2.5 rounded-xl text-xs font-extrabold transition">
-                        🏪 Самовывоз
-                    </button>
-                </div>
-            </div>
-
-            <form id="order-form" onsubmit="submitOrderForm(event)" class="space-y-3">
-                <div>
-                    <label id="label-name" class="block text-xs font-semibold text-stone-600 dark:text-zinc-400 mb-1">Имя *</label>
-                    <input type="text" id="cust-name" required class="w-full bg-stone-100 dark:bg-zinc-800 border border-stone-300 dark:border-zinc-700 focus:border-orange-500 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 dark:text-white outline-none transition">
-                </div>
-
-                <div>
-                    <label id="label-phone" class="block text-xs font-semibold text-stone-600 dark:text-zinc-400 mb-1">Номер телефона *</label>
-                    <input type="tel" id="cust-phone" required placeholder="+998 90 123 45 67" class="w-full bg-stone-100 dark:bg-zinc-800 border border-stone-300 dark:border-zinc-700 focus:border-orange-500 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 dark:text-white outline-none transition">
-                </div>
-
-                <div id="delivery-fields" class="space-y-3">
-                    <div>
-                        <label id="label-address" class="block text-xs font-semibold text-stone-600 dark:text-zinc-400 mb-1">Точный адрес *</label>
-                        <input type="text" id="cust-address" required class="w-full bg-stone-100 dark:bg-zinc-800 border border-stone-300 dark:border-zinc-700 focus:border-orange-500 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 dark:text-white outline-none transition">
-                    </div>
-
-                    <div>
-                        <label id="label-geo" class="block text-xs font-semibold text-stone-600 dark:text-zinc-400 mb-1">Геолокация *</label>
-                        <div class="flex gap-2">
-                            <input type="text" id="cust-geo" required class="flex-1 bg-stone-100 dark:bg-zinc-800 border border-stone-300 dark:border-zinc-700 focus:border-orange-500 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 dark:text-white outline-none transition">
-                            <button type="button" id="geo-btn" onclick="detectLocation()" class="bg-orange-500/15 hover:bg-orange-500/25 border border-orange-500/40 text-orange-700 dark:text-orange-400 px-3 py-2.5 rounded-xl text-xs font-bold shrink-0 transition">
-                                📍 Моя гео
-                            </button>
-                        </div>
-                    </div>
-                </div>
-
-                <div id="pickup-fields" class="hidden">
-                    <label id="label-branch" class="block text-xs font-semibold text-stone-600 dark:text-zinc-400 mb-1">Выберите филиал *</label>
-                    <select id="cust-branch" class="w-full bg-stone-100 dark:bg-zinc-800 border border-stone-300 dark:border-zinc-700 focus:border-orange-500 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 dark:text-white outline-none transition"></select>
-                </div>
-
-                <div>
-                    <label id="label-comment" class="block text-xs font-semibold text-stone-600 dark:text-zinc-400 mb-1">Комментарий к заказу (необязательно)</label>
-                    <input type="text" id="cust-comment" class="w-full bg-stone-100 dark:bg-zinc-800 border border-stone-300 dark:border-zinc-700 focus:border-orange-500 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 dark:text-white outline-none transition">
-                </div>
-
-                <button type="submit" id="submit-order-btn" class="w-full mt-2 bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-400 hover:to-amber-400 text-zinc-950 font-black py-3.5 rounded-2xl shadow-lg shadow-orange-500/25 transition transform active:scale-95">
-                    Отправить заказ 🚀
-                </button>
-            </form>
-        </div>
-    </div>
-
-    <script>
-        const tg = window.Telegram?.WebApp;
-        if (tg) {
-            tg.expand();
-        }
-
-        const BACKEND_URL = "https://ТВОЙ_ЛОГИН.pythonanywhere.com";
-        const WEBAPP_PAGE_URL = "https://mukhammadali132-hash.github.io/Dr_Tabaka/";
-        let managerUsername = "Ermatov2012";
-
-        const I18N = {
-            ru: {
-                subtitle: "Сочная курица табака и гриль • Доставка и самовывоз",
-                branchesBtn: "Филиалы",
-                branchesModalTitle: "📍 Наши филиалы",
-                loading: "Загрузка меню...",
-                loadError: "Не удалось загрузить меню. Проверьте сервер.",
-                currency: "сум",
-                addBtn: "+ Добавить",
-                inCart: "В корзине",
-                pcs: "шт",
-                checkoutBtn: "Оформить заказ",
-                modalTitle: "Ваш заказ",
-                deliveryType: "Способ получения:",
-                modeDelivery: "🚚 Доставка",
-                modePickup: "🏪 Самовывоз",
-                labelName: "Имя *",
-                placeholderName: "Как к вам обращаться?",
-                labelPhone: "Номер телефона *",
-                labelAddress: "Точный адрес *",
-                placeholderAddress: "Район, улица, дом, квартира, ориентир",
-                labelGeo: "Геолокация *",
-                placeholderGeo: "Ссылка на карту или нажмите кнопку ➔",
-                geoBtn: "📍 Моя гео",
-                geoSearching: "⏳ Поиск...",
-                geoReady: "✅ Готово",
-                geoError: "Не удалось определить GPS. Вставьте ссылку вручную.",
-                labelBranch: "Выберите филиал *",
-                labelComment: "Комментарий к заказу",
-                placeholderComment: "Например: поострее, домофон 12",
-                submitBtn: "Отправить заказ 🚀",
-                themeLight: "Светлая",
-                themeDark: "Тёмная",
-                msgTitle: "🍗 Новый заказ в DR_TABAKA:",
-                msgTypeDelivery: "🚚 Доставка",
-                msgTypePickup: "🏪 Самовывоз",
-                msgTotal: "Итого",
-                msgName: "Клиент",
-                msgPhone: "Телефон",
-                msgAddress: "Адрес",
-                msgGeo: "Геолокация",
-                msgBranch: "Филиал",
-                msgComment: "Комментарий"
+    const FALLBACK_MENU = {
+      manager: "Ermatov2012",
+      categories: [
+        {
+          id: 1,
+          title_ru: "Курица табака и гриль",
+          title_uz: "Tabaka va gril tovuq",
+          items: [
+            {
+              id: 101,
+              name_ru: "Цыплёнок табака фирменный",
+              name_uz: "Maxsus tabaka jo'ja",
+              desc_ru: "Хрустящая корочка, чесночно-пряный маринад и сочное мясо",
+              desc_uz: "Qarsildoq po'stloq, sarimsoq-ziravorli marinad va shirali go'sht",
+              price: 55000,
+              image_url: ""
             },
-            uz: {
-                subtitle: "Mazali tabaka va gril tovuq • Yetkazib berish va olib ketish",
-                branchesBtn: "Filiallar",
-                branchesModalTitle: "📍 Bizning filiallar",
-                loading: "Menyu yuklanmoqda...",
-                loadError: "Menyuni yuklab bo'lmadi. Serverni tekshiring.",
-                currency: "so'm",
-                addBtn: "+ Qo'shish",
-                inCart: "Savatda",
-                pcs: "ta",
-                checkoutBtn: "Buyurtma berish",
-                modalTitle: "Buyurtmangiz",
-                deliveryType: "Qabul qilish usuli:",
-                modeDelivery: "🚚 Yetkazib berish",
-                modePickup: "🏪 Olib ketish",
-                labelName: "Ism *",
-                placeholderName: "Ismingizni kiriting",
-                labelPhone: "Telefon raqami *",
-                labelAddress: "Aniq manzil *",
-                placeholderAddress: "Tuman, ko'cha, uy, xonadon, mo'ljal",
-                labelGeo: "Geolokatsiya *",
-                placeholderGeo: "Xarita havolasi yoki tugmani bosing ➔",
-                geoBtn: "📍 Geolokatsiya",
-                geoSearching: "⏳ Qidiruv...",
-                geoReady: "✅ Tayyor",
-                geoError: "GPS aniqlanmadi. Havolani qo'lda kiriting.",
-                labelBranch: "Filialni tanlang *",
-                labelComment: "Buyurtmaga izoh",
-                placeholderComment: "Masalan: achchiqroq bo'lsin",
-                submitBtn: "Buyurtmani yuborish 🚀",
-                themeLight: "Kunduzgi",
-                themeDark: "Tungi",
-                msgTitle: "🍗 DR_TABAKA yangi buyurtma:",
-                msgTypeDelivery: "🚚 Yetkazib berish",
-                msgTypePickup: "🏪 Olib ketish (Filialdan)",
-                msgTotal: "Jami",
-                msgName: "Mijoz",
-                msgPhone: "Telefon",
-                msgAddress: "Manzil",
-                msgGeo: "Geolokatsiya",
-                msgBranch: "Filial",
-                msgComment: "Izoh"
+            {
+              id: 102,
+              name_ru: "Половинка табака на углях",
+              name_uz: "Ko'mirda pishirilgan yarim tabaka",
+              desc_ru: "Обжаривается на углях с зеленью и специями",
+              desc_uz: "Ko'mirda ko'katlar va ziravorlar bilan qovurilgan",
+              price: 32000,
+              image_url: ""
             }
-        };
-
-        let currentLang = localStorage.getItem("drt_lang") || "ru";
-        let currentTheme = localStorage.getItem("drt_theme") || (tg?.colorScheme === "light" ? "light" : "dark");
-        let orderMode = "delivery";
-
-        let categoriesData = [];
-        let branchesData = [];
-        let itemsMap = {};
-        let cart = {};
-
-        function formatPrice(num) {
-            return `${Number(num).toLocaleString("ru-RU")} ${I18N[currentLang].currency}`;
-        }
-
-        function applyTheme(theme) {
-            currentTheme = theme;
-            localStorage.setItem("drt_theme", theme);
-            if (theme === "dark") {
-                document.documentElement.classList.add("dark");
-            } else {
-                document.documentElement.classList.remove("dark");
+          ]
+        },
+        {
+          id: 2,
+          title_ru: "Гарниры и соусы",
+          title_uz: "Garnirlar va souslar",
+          items: [
+            {
+              id: 201,
+              name_ru: "Картофель по-деревенски",
+              name_uz: "Qishloqcha kartoshka",
+              desc_ru: "Румяные дольки с чесноком и травами",
+              desc_uz: "Sarimsoq va ko'katlar qo'shilgan qizarib pishgan bo'laklar",
+              price: 18000,
+              image_url: ""
+            },
+            {
+              id: 202,
+              name_ru: "Фирменный красный соус",
+              name_uz: "Maxsus qizil sous",
+              desc_ru: "Томаты, зелень и лёгкая острота",
+              desc_uz: "Pomidor, ko'katlar va yengil achchiqlik",
+              price: 6000,
+              image_url: ""
             }
-            updateStaticTexts();
+          ]
         }
-
-        function toggleTheme() {
-            applyTheme(currentTheme === "dark" ? "light" : "dark");
+      ],
+      branches: [
+        {
+          name_ru: "Филиал №1 — Центр",
+          name_uz: "1-filial — Markaz",
+          address_ru: "ул. Амира Темура, 15",
+          address_uz: "Amir Temur ko'chasi, 15-uy"
+        },
+        {
+          name_ru: "Филиал №2 — Юнусабад",
+          name_uz: "2-filial — Yunusobod",
+          address_ru: "проспект Шахрисабз, 42",
+          address_uz: "Shahrisabz shoh ko'chasi, 42-uy"
         }
+      ]
+    };
 
-        function setLang(lang) {
-            currentLang = lang;
-            localStorage.setItem("drt_lang", lang);
-            document.documentElement.lang = lang;
-            updateStaticTexts();
-            renderTabs();
-            renderMenu();
-            renderBranches();
-            updateCartBar();
+    let lang = localStorage.getItem("dr_tabaka_lang") || "ru";
+    let activeCategoryId = "all";
+    let menuData = FALLBACK_MENU;
+    let isOnline = false;
+    const cart = new Map();
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+
+    if (tg) {
+      tg.ready();
+      tg.expand();
+      if (tg.colorScheme === "dark") {
+        document.documentElement.classList.add("dark");
+      }
+      const user = tg.initDataUnsafe && tg.initDataUnsafe.user;
+      if (user) {
+        const fullName = [user.first_name, user.last_name].filter(Boolean).join(" ");
+        if (fullName) document.getElementById("customerName").value = fullName;
+      }
+    }
+
+    if (!document.documentElement.classList.contains("dark") && localStorage.getItem("dr_tabaka_theme") === "dark") {
+      document.documentElement.classList.add("dark");
+    }
+
+    function t(key) {
+      return I18N[lang][key] || I18N.ru[key] || key;
+    }
+
+    function pickText(obj, field) {
+      return obj[field + "_" + lang] || obj[field + "_ru"] || obj[field + "_uz"] || "";
+    }
+
+    function formatPrice(num) {
+      return Number(num || 0).toLocaleString("ru-RU") + " " + t("sum");
+    }
+
+    function toggleTheme() {
+      const dark = document.documentElement.classList.toggle("dark");
+      localStorage.setItem("dr_tabaka_theme", dark ? "dark" : "light");
+      updateThemeIcon();
+    }
+
+    function updateThemeIcon() {
+      const isDark = document.documentElement.classList.contains("dark");
+      document.getElementById("themeBtn").textContent = isDark ? "☀️" : "🌙";
+    }
+
+    function setLang(nextLang) {
+      lang = nextLang;
+      localStorage.setItem("dr_tabaka_lang", lang);
+      renderAll();
+    }
+
+    function setCategory(catId) {
+      activeCategoryId = catId;
+      renderCategories();
+      renderMenu();
+    }
+
+    function changeQty(item, delta) {
+      const current = cart.get(item.id) || { item, qty: 0 };
+      const nextQty = current.qty + delta;
+      if (nextQty <= 0) {
+        cart.delete(item.id);
+      } else {
+        cart.set(item.id, { item, qty: nextQty });
+      }
+      renderMenu();
+      renderCartBar();
+    }
+
+    function renderAll() {
+      document.getElementById("langRu").className =
+        "px-2.5 py-1 rounded-lg text-xs font-bold transition " +
+        (lang === "ru" ? "bg-orange-600 text-white" : "text-stone-600 dark:text-stone-300");
+      document.getElementById("langUz").className =
+        "px-2.5 py-1 rounded-lg text-xs font-bold transition " +
+        (lang === "uz" ? "bg-orange-600 text-white" : "text-stone-600 dark:text-stone-300");
+
+      document.getElementById("statusBadge").textContent = isOnline ? t("online") : t("offline");
+      document.getElementById("branchesTitle").textContent = t("branches");
+      document.getElementById("orderTitle").textContent = t("order");
+      document.getElementById("customerName").placeholder = t("namePh");
+      document.getElementById("customerPhone").placeholder = t("phonePh");
+      document.getElementById("customerComment").placeholder = t("commentPh");
+      document.getElementById("submitOrderBtn").textContent = t("sendBtn");
+      document.getElementById("goOrderBtn").textContent = t("toOrder");
+
+      updateThemeIcon();
+      renderCategories();
+      renderMenu();
+      renderBranches();
+      renderCartBar();
+    }
+
+    function renderCategories() {
+      const bar = document.getElementById("categoriesBar");
+      bar.innerHTML = "";
+
+      const cats = [{ id: "all", title_ru: t("allCategories"), title_uz: t("allCategories") }, ...(menuData.categories || [])];
+      cats.forEach((cat) => {
+        const active = String(activeCategoryId) === String(cat.id);
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.textContent = pickText(cat, "title");
+        btn.onclick = () => setCategory(cat.id);
+        btn.className =
+          "px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition border " +
+          (active
+            ? "bg-orange-600 text-white border-orange-600 shadow"
+            : "bg-stone-100 dark:bg-zinc-800 text-stone-700 dark:text-stone-300 border-stone-200 dark:border-zinc-700");
+        bar.appendChild(btn);
+      });
+    }
+
+    function renderMenu() {
+      const container = document.getElementById("menuContainer");
+      container.innerHTML = "";
+
+      const categories = (menuData.categories || []).filter(
+        (cat) => activeCategoryId === "all" || String(cat.id) === String(activeCategoryId)
+      );
+
+      categories.forEach((cat) => {
+        const block = document.createElement("div");
+        block.className = "space-y-2.5";
+
+        const heading = document.createElement("h2");
+        heading.className = "text-sm font-extrabold uppercase tracking-wide text-stone-700 dark:text-stone-200 px-1";
+        heading.textContent = pickText(cat, "title");
+        block.appendChild(heading);
+
+        (cat.items || []).forEach((item) => {
+          const card = document.createElement("div");
+          card.className = "bg-white dark:bg-zinc-900/90 rounded-2xl p-3.5 border border-stone-200 dark:border-zinc-800 shadow-sm flex items-start justify-between gap-3";
+
+          const left = document.createElement("div");
+          left.className = "space-y-1 flex-1";
+
+          const title = document.createElement("div");
+          title.className = "font-bold text-sm leading-snug";
+          title.textContent = pickText(item, "name");
+
+          const desc = document.createElement("div");
+          desc.className = "text-xs text-stone-500 dark:text-stone-400 leading-relaxed";
+          desc.textContent = pickText(item, "desc");
+
+          const price = document.createElement("div");
+          price.className = "text-sm font-extrabold text-orange-600 dark:text-orange-400 pt-0.5";
+          price.textContent = formatPrice(item.price);
+
+          left.append(title, desc, price);
+
+          const inCart = cart.get(item.id);
+          const right = document.createElement("div");
+          right.className = "flex items-center gap-1.5 shrink-0 self-center";
+
+          if (!inCart) {
+            const addBtn = document.createElement("button");
+            addBtn.type = "button";
+            addBtn.textContent = t("add");
+            addBtn.onclick = () => changeQty(item, 1);
+            addBtn.className = "px-3 py-2 rounded-xl bg-orange-600 hover:bg-orange-500 text-white text-xs font-bold transition";
+            right.appendChild(addBtn);
+          } else {
+            const minusBtn = document.createElement("button");
+            minusBtn.type = "button";
+            minusBtn.textContent = "−";
+            minusBtn.onclick = () => changeQty(item, -1);
+            minusBtn.className = "w-8 h-8 rounded-xl bg-stone-200 dark:bg-zinc-800 font-bold text-sm";
+
+            const qtySpan = document.createElement("span");
+            qtySpan.textContent = String(inCart.qty);
+            qtySpan.className = "w-5 text-center text-xs font-extrabold";
+
+            const plusBtn = document.createElement("button");
+            plusBtn.type = "button";
+            plusBtn.textContent = "+";
+            plusBtn.onclick = () => changeQty(item, 1);
+            plusBtn.className = "w-8 h-8 rounded-xl bg-orange-600 text-white font-bold text-sm";
+
+            right.append(minusBtn, qtySpan, plusBtn);
+          }
+
+          card.append(left, right);
+          block.appendChild(card);
+        });
+
+        container.appendChild(block);
+      });
+    }
+
+    function renderBranches() {
+      const list = document.getElementById("branchesList");
+      const select = document.getElementById("branchSelect");
+      const prevVal = select.value;
+
+      list.innerHTML = "";
+      select.innerHTML = "";
+
+      (menuData.branches || []).forEach((br) => {
+        const name = pickText(br, "name");
+        const addr = pickText(br, "address");
+
+        const row = document.createElement("div");
+        row.className = "p-2.5 rounded-xl bg-stone-100 dark:bg-zinc-800/80";
+        row.innerHTML = `<div class="font-bold">${name}</div><div class="text-stone-500 dark:text-stone-400">${addr}</div>`;
+        list.appendChild(row);
+
+        const opt = document.createElement("option");
+        opt.value = name;
+        opt.textContent = `${name} (${addr})`;
+        select.appendChild(opt);
+      });
+
+      if (prevVal) select.value = prevVal;
+    }
+
+    function renderCartBar() {
+      const bar = document.getElementById("cartBar");
+      let count = 0;
+      let sum = 0;
+
+      cart.forEach(({ item, qty }) => {
+        count += qty;
+        sum += Number(item.price || 0) * qty;
+      });
+
+      if (count <= 0) {
+        bar.classList.add("hidden");
+        return;
+      }
+
+      bar.classList.remove("hidden");
+      document.getElementById("cartCountLabel").textContent = `${count} ${t("items")}`;
+      document.getElementById("cartTotalLabel").textContent = `${t("total")}: ${formatPrice(sum)}`;
+    }
+
+    function submitOrder() {
+      const name = document.getElementById("customerName").value.trim();
+      const phone = document.getElementById("customerPhone").value.trim();
+      const branch = document.getElementById("branchSelect").value;
+      const comment = document.getElementById("customerComment").value.trim();
+      const feedback = document.getElementById("orderFeedback");
+
+      if (cart.size === 0) {
+        feedback.className = "text-xs font-semibold text-center text-red-500";
+        feedback.textContent = t("emptyCart");
+        return;
+      }
+
+      if (!name || !phone) {
+        feedback.className = "text-xs font-semibold text-center text-red-500";
+        feedback.textContent = t("fillFields");
+        return;
+      }
+
+      const items = [];
+      let total = 0;
+      cart.forEach(({ item, qty }) => {
+        const lineTotal = Number(item.price || 0) * qty;
+        total += lineTotal;
+        items.push({
+          id: item.id,
+          name: pickText(item, "name"),
+          qty,
+          price: item.price,
+          total: lineTotal
+        });
+      });
+
+      const payload = {
+        name,
+        phone,
+        branch,
+        comment,
+        total,
+        items
+      };
+
+      if (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) {
+        tg.sendData(JSON.stringify(payload));
+        feedback.className = "text-xs font-semibold text-center text-emerald-500";
+        feedback.textContent = t("sentToTg");
+        return;
+      }
+
+      const manager = menuData.manager || "Ermatov2012";
+      const lines = [
+        `DR_TABAKA`,
+        `Имя: ${name}`,
+        `Телефон: ${phone}`,
+        `Филиал: ${branch}`,
+        ...items.map((x) => `• ${x.name} x${x.qty} = ${x.total}`),
+        `Итого: ${total}`,
+        comment ? `Комментарий: ${comment}` : ""
+      ].filter(Boolean);
+
+      const url = `https://t.me/${manager}?text=${encodeURIComponent(lines.join("\n"))}`;
+      feedback.className = "text-xs font-semibold text-center text-orange-500";
+      feedback.innerHTML = `${t("openManager")}${manager} — <a href="${url}" target="_blank" class="underline font-bold">Telegram</a>`;
+    }
+
+    async function loadMenu() {
+      document.getElementById("statusBadge").textContent = t("loading");
+      try {
+        const res = await fetch(`${BACKEND_URL}/api/menu`, { cache: "no-store" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        if (data && Array.isArray(data.categories)) {
+          menuData = data;
+          isOnline = true;
         }
+      } catch (_) {
+        menuData = FALLBACK_MENU;
+        isOnline = false;
+      }
+      renderAll();
+    }
 
-        function updateStaticTexts() {
-            const t = I18N[currentLang];
-            const ruBtn = document.getElementById("lang-ru");
-            const uzBtn = document.getElementById("lang-uz");
-
-            if (currentLang === "ru") {
-                ruBtn.className = "px-2.5 py-1 rounded-lg text-xs font-bold bg-orange-500 text-zinc-950 transition";
-                uzBtn.className = "px-2.5 py-1 rounded-lg text-xs font-bold text-stone-600 dark:text-zinc-300 transition";
-            } else {
-                uzBtn.className = "px-2.5 py-1 rounded-lg text-xs font-bold bg-orange-500 text-zinc-950 transition";
-                ruBtn.className = "px-2.5 py-1 rounded-lg text-xs font-bold text-stone-600 dark:text-zinc-300 transition";
-            }
-
-            if (currentTheme === "dark") {
-                document.getElementById("theme-icon").innerText = "☀️";
-                document.getElementById("theme-label").innerText = t.themeLight;
-            } else {
-                document.getElementById("theme-icon").innerText = "🌙";
-                document.getElementById("theme-label").innerText = t.themeDark;
-            }
-
-            document.getElementById("header-subtitle").innerText = t.subtitle;
-            document.getElementById("branches-btn-text").innerText = t.branchesBtn;
-            document.getElementById("branches-modal-title").innerText = t.branchesModalTitle;
-            document.getElementById("checkout-btn-text").innerText = t.checkoutBtn;
-            document.getElementById("modal-title").innerText = t.modalTitle;
-            document.getElementById("label-delivery-type").innerText = t.deliveryType;
-            document.getElementById("mode-delivery-btn").innerText = t.modeDelivery;
-            document.getElementById("mode-pickup-btn").innerText = t.modePickup;
-            document.getElementById("label-name").innerText = t.labelName;
-            document.getElementById("cust-name").placeholder = t.placeholderName;
-            document.getElementById("label-phone").innerText = t.labelPhone;
-            document.getElementById("label-address").innerText = t.labelAddress;
-            document.getElementById("cust-address").placeholder = t.placeholderAddress;
-            document.getElementById("label-geo").innerText = t.labelGeo;
-            document.getElementById("cust-geo").placeholder = t.placeholderGeo;
-            document.getElementById("geo-btn").innerText = t.geoBtn;
-            document.getElementById("label-branch").innerText = t.labelBranch;
-            document.getElementById("label-comment").innerText = t.labelComment;
-            document.getElementById("cust-comment").placeholder = t.placeholderComment;
-            document.getElementById("submit-order-btn").innerText = t.submitBtn;
-            setOrderMode(orderMode);
-        }
-
-        function setOrderMode(mode) {
-            orderMode = mode;
-            const delBtn = document.getElementById("mode-delivery-btn");
-            const picBtn = document.getElementById("mode-pickup-btn");
-            const delFields = document.getElementById("delivery-fields");
-            const picFields = document.getElementById("pickup-fields");
-            const addrInput = document.getElementById("cust-address");
-            const geoInput = document.getElementById("cust-geo");
-
-            if (mode === "delivery") {
-                delBtn.className = "py-2.5 rounded-xl text-xs font-extrabold bg-orange-500 text-zinc-950 shadow transition";
-                picBtn.className = "py-2.5 rounded-xl text-xs font-extrabold text-stone-600 dark:text-zinc-300 transition";
-                delFields.classList.remove("hidden");
-                picFields.classList.add("hidden");
-                addrInput.required = true;
-                geoInput.required = true;
-            } else {
-                picBtn.className = "py-2.5 rounded-xl text-xs font-extrabold bg-orange-500 text-zinc-950 shadow transition";
-                delBtn.className = "py-2.5 rounded-xl text-xs font-extrabold text-stone-600 dark:text-zinc-300 transition";
-                picFields.classList.remove("hidden");
-                delFields.classList.add("hidden");
-                addrInput.required = false;
-                geoInput.required = false;
-            }
-        }
-
-        async function fetchMenu() {
-            try {
-                const res = await fetch(`${BACKEND_URL}/api/menu`);
-                const data = await res.json();
-                categoriesData = data.categories || [];
-                branchesData = data.branches || [];
-                if (data.manager) managerUsername = data.manager;
-
-                itemsMap = {};
-                categoriesData.forEach(cat => {
-                    cat.items.forEach(it => {
-                        itemsMap[it.id] = it;
-                    });
-                });
-
-                renderTabs();
-                renderMenu();
-                renderBranches();
-            } catch (e) {
-                document.getElementById("menu-container").innerHTML = `
-                    <div class="text-center py-8 bg-red-100 dark:bg-red-950/40 border border-red-300 dark:border-red-900 rounded-2xl p-4">
-                        <p class="text-red-700 dark:text-red-400 text-sm font-bold">${I18N[currentLang].loadError}</p>
-                    </div>`;
-            }
-        }
-
-        function renderTabs() {
-            const tabs = document.getElementById("categories-tabs");
-            tabs.innerHTML = "";
-            categoriesData.forEach(cat => {
-                if (!cat.items.length) return;
-                const title = currentLang === "uz" ? (cat.title_uz || cat.title_ru) : (cat.title_ru || cat.title_uz);
-                const btn = document.createElement("button");
-                btn.className = "px-3.5 py-1.5 rounded-full text-xs font-bold bg-stone-200/80 hover:bg-orange-500 hover:text-zinc-950 dark:bg-zinc-800 dark:hover:bg-orange-500 text-slate-800 dark:text-zinc-200 whitespace-nowrap transition shrink-0";
-                btn.innerText = title;
-                btn.onclick = () => {
-                    const el = document.getElementById(`cat-sec-${cat.id}`);
-                    if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
-                };
-                tabs.appendChild(btn);
-            });
-        }
-
-        function renderMenu() {
-            const container = document.getElementById("menu-container");
-            const t = I18N[currentLang];
-            container.innerHTML = "";
-
-            categoriesData.forEach(cat => {
-                if (!cat.items.length) return;
-                const catTitle = currentLang === "uz" ? (cat.title_uz || cat.title_ru) : (cat.title_ru || cat.title_uz);
-
-                const sec = document.createElement("section");
-                sec.id = `cat-sec-${cat.id}`;
-                sec.className = "scroll-mt-36 space-y-3";
-                sec.innerHTML = `<h2 class="text-sm font-black uppercase tracking-wider text-orange-600 dark:text-orange-400 px-1">${catTitle}</h2>`;
-
-                const grid = document.createElement("div");
-                grid.className = "space-y-3";
-
-                cat.items.forEach(item => {
-                    const name = currentLang === "uz" ? (item.name_uz || item.name_ru) : (item.name_ru || item.name_uz);
-                    const desc = currentLang === "uz" ? (item.desc_uz || item.desc_ru) : (item.desc_ru || item.desc_uz);
-                    const qty = cart[item.id] || 0;
-
-                    const imgHtml = item.image_url
-                        ? `<img src="${item.image_url}" alt="${name}" class="w-24 h-24 rounded-2xl object-cover bg-stone-200 dark:bg-zinc-800 shrink-0 border border-stone-200 dark:border-zinc-700" onerror="this.style.display='none'">`
-                        : `<div class="w-24 h-24 rounded-2xl bg-gradient-to-br from-orange-500/15 to-amber-500/15 border border-orange-500/20 flex items-center justify-center text-3xl shrink-0">🍗</div>`;
-
-                    const actionHtml = qty === 0
-                        ? `<button onclick="changeQty(${item.id}, 1)" class="bg-orange-500 hover:bg-orange-400 text-zinc-950 font-extrabold text-xs px-3.5 py-2 rounded-xl transition active:scale-95">${t.addBtn}</button>`
-                        : `<div class="inline-flex items-center gap-2.5 bg-stone-200 dark:bg-zinc-800 rounded-xl px-2 py-1 border border-stone-300 dark:border-zinc-700">
-                               <button onclick="changeQty(${item.id}, -1)" class="w-6 h-6 rounded-lg bg-white dark:bg-zinc-700 font-black text-sm flex items-center justify-center">−</button>
-                               <span class="text-xs font-black min-w-[16px] text-center">${qty}</span>
-                               <button onclick="changeQty(${item.id}, 1)" class="w-6 h-6 rounded-lg bg-orange-500 text-zinc-950 font-black text-sm flex items-center justify-center">+</button>
-                           </div>`;
-
-                    const card = document.createElement("div");
-                    card.className = "bg-white dark:bg-zinc-900/90 border border-stone-200 dark:border-zinc-800 p-3.5 rounded-2xl shadow-sm flex gap-3.5 items-center";
-                    card.innerHTML = `
-                        ${imgHtml}
-                        <div class="flex-1 min-w-0">
-                            <h3 class="font-extrabold text-sm text-slate-900 dark:text-white leading-snug">${name}</h3>
-                            ${desc ? `<p class="text-xs text-stone-500 dark:text-zinc-400 mt-1 line-clamp-2 leading-relaxed">${desc}</p>` : ""}
-                            <div class="flex items-center justify-between gap-2 mt-2.5">
-                                <span class="font-black text-sm text-orange-600 dark:text-orange-400">${formatPrice(item.price)}</span>
-                                ${actionHtml}
-                            </div>
-                        </div>
-                    `;
-                    grid.appendChild(card);
-                });
-
-                sec.appendChild(grid);
-                container.appendChild(sec);
-            });
-        }
-
-        function renderBranches() {
-            const listContainer = document.getElementById("branches-list-container");
-            const selectEl = document.getElementById("cust-branch");
-            listContainer.innerHTML = "";
-            selectEl.innerHTML = "";
-
-            branchesData.forEach(b => {
-                const name = currentLang === "uz" ? (b.name_uz || b.name_ru) : (b.name_ru || b.name_uz);
-                const addr = currentLang === "uz" ? (b.address_uz || b.address_ru) : (b.address_ru || b.address_uz);
-
-                const card = document.createElement("div");
-                card.className = "bg-stone-100 dark:bg-zinc-800/80 border border-stone-200 dark:border-zinc-700 p-3.5 rounded-2xl";
-                card.innerHTML = `
-                    <div class="font-extrabold text-sm text-slate-900 dark:text-white">${name}</div>
-                    <div class="text-xs text-stone-600 dark:text-zinc-400 mt-1">📍 ${addr}</div>
-                `;
-                listContainer.appendChild(card);
-
-                const opt = document.createElement("option");
-                opt.value = `${name} (${addr})`;
-                opt.innerText = `${name} — ${addr}`;
-                selectEl.appendChild(opt);
-            });
-        }
-
-        function changeQty(itemId, delta) {
-            const next = (cart[itemId] || 0) + delta;
-            if (next <= 0) {
-                delete cart[itemId];
-            } else {
-                cart[itemId] = next;
-            }
-            renderMenu();
-            updateCartBar();
-        }
-
-        function getCartTotals() {
-            let count = 0;
-            let total = 0;
-            Object.entries(cart).forEach(([id, qty]) => {
-                const it = itemsMap[id];
-                if (it) {
-                    count += qty;
-                    total += it.price * qty;
-                }
-            });
-            return { count, total };
-        }
-
-        function updateCartBar() {
-            const { count, total } = getCartTotals();
-            const bar = document.getElementById("cart-bar");
-            const t = I18N[currentLang];
-
-            if (count === 0) {
-                bar.classList.add("hidden");
-                return;
-            }
-            bar.classList.remove("hidden");
-            document.getElementById("cart-count-label").innerText = `${t.inCart}: ${count} ${t.pcs}`;
-            document.getElementById("cart-total-sum").innerText = formatPrice(total);
-        }
-
-        function openBranchesModal() {
-            document.getElementById("branches-modal").classList.remove("hidden");
-        }
-
-        function closeBranchesModal() {
-            document.getElementById("branches-modal").classList.add("hidden");
-        }
-
-        function openCheckoutModal() {
-            const { count, total } = getCartTotals();
-            if (count === 0) return;
-
-            const review = document.getElementById("cart-items-review");
-            review.innerHTML = "";
-            Object.entries(cart).forEach(([id, qty]) => {
-                const it = itemsMap[id];
-                if (!it) return;
-                const name = currentLang === "uz" ? (it.name_uz || it.name_ru) : (it.name_ru || it.name_uz);
-                const row = document.createElement("div");
-                row.className = "flex justify-between items-center text-xs";
-                row.innerHTML = `
-                    <span class="font-semibold text-slate-800 dark:text-zinc-200 truncate pr-2">${name} × ${qty}</span>
-                    <span class="font-bold text-orange-600 dark:text-orange-400 shrink-0">${formatPrice(it.price * qty)}</span>
-                `;
-                review.appendChild(row);
-            });
-
-            document.getElementById("modal-total-info").innerText = `${I18N[currentLang].msgTotal}: ${formatPrice(total)}`;
-
-            const user = tg?.initDataUnsafe?.user;
-            const nameInput = document.getElementById("cust-name");
-            if (user && !nameInput.value) {
-                nameInput.value = [user.first_name, user.last_name].filter(Boolean).join(" ");
-            }
-
-            document.getElementById("checkout-modal").classList.remove("hidden");
-        }
-
-        function closeCheckoutModal() {
-            document.getElementById("checkout-modal").classList.add("hidden");
-        }
-
-        function detectLocation() {
-            const t = I18N[currentLang];
-            const btn = document.getElementById("geo-btn");
-            const geoInput = document.getElementById("cust-geo");
-
-            if (!navigator.geolocation) {
-                alert(t.geoError);
-                return;
-            }
-
-            btn.innerText = t.geoSearching;
-            btn.disabled = true;
-
-            navigator.geolocation.getCurrentPosition(
-                (pos) => {
-                    const lat = pos.coords.latitude.toFixed(6);
-                    const lon = pos.coords.longitude.toFixed(6);
-                    geoInput.value = `https://maps.google.com/?q=${lat},${lon}`;
-                    btn.innerText = t.geoReady;
-                    btn.disabled = false;
-                },
-                () => {
-                    alert(t.geoError);
-                    btn.innerText = t.geoBtn;
-                    btn.disabled = false;
-                },
-                { enableHighAccuracy: true, timeout: 10000 }
-            );
-        }
-
-        function submitOrderForm(event) {
-            event.preventDefault();
-            const { count, total } = getCartTotals();
-            if (count === 0) return;
-
-            const t = I18N[currentLang];
-            const name = document.getElementById("cust-name").value.trim();
-            const phone = document.getElementById("cust-phone").value.trim();
-            const comment = document.getElementById("cust-comment").value.trim();
-
-            let itemsLines = [];
-            Object.entries(cart).forEach(([id, qty], idx) => {
-                const it = itemsMap[id];
-                if (!it) return;
-                const title = currentLang === "uz" ? (it.name_uz || it.name_ru) : (it.name_ru || it.name_uz);
-                itemsLines.push(`${idx + 1}. ${title} — ${qty} ${t.pcs} (${formatPrice(it.price * qty)})`);
-            });
-
-            let locationBlock = "";
-            if (orderMode === "delivery") {
-                const address = document.getElementById("cust-address").value.trim();
-                const geo = document.getElementById("cust-geo").value.trim();
-                locationBlock =
-                    `📦 ${t.msgTypeDelivery}\n` +
-                    `🏠 ${t.msgAddress}: ${address}\n` +
-                    `📍 ${t.msgGeo}: ${geo}`;
-            } else {
-                const branch = document.getElementById("cust-branch").value;
-                locationBlock =
-                    `📦 ${t.msgTypePickup}\n` +
-                    `🏪 ${t.msgBranch}: ${branch}`;
-            }
-
-            const commentLine = comment ? `\n💬 ${t.msgComment}: ${comment}` : "";
-
-            const text =
-                `${t.msgTitle}\n\n` +
-                `${itemsLines.join("\n")}\n\n` +
-                `💰 ${t.msgTotal}: ${formatPrice(total)}\n\n` +
-                `${locationBlock}\n` +
-                `👤 ${t.msgName}: ${name}\n` +
-                `📞 ${t.msgPhone}: ${phone}` +
-                `${commentLine}`;
-
-            const url = `https://t.me/${managerUsername}?text=${encodeURIComponent(text)}`;
-            closeCheckoutModal();
-
-            if (tg && tg.openTelegramLink) {
-                tg.openTelegramLink(url);
-            } else {
-                window.open(url, "_blank");
-            }
-        }
-
-        applyTheme(currentTheme);
-        setLang(currentLang);
-        fetchMenu();
-    </script>
+    renderAll();
+    loadMenu();
+  </script>
 </body>
 </html>
