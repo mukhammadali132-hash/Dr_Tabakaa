@@ -42,11 +42,6 @@
 
   <main class="max-w-md w-full mx-auto px-4 py-4 flex-1 pb-28 space-y-5">
     <section id="menuContainer" class="space-y-4"></section>
-
-    <section class="bg-white dark:bg-zinc-900/90 rounded-2xl p-4 border border-stone-200 dark:border-zinc-800 shadow-sm space-y-2.5">
-      <h2 id="branchesTitle" class="text-sm font-extrabold uppercase tracking-wide text-orange-600 dark:text-orange-400"></h2>
-      <div id="branchesList" class="space-y-2 text-xs"></div>
-    </section>
   </main>
 
   <div id="cartBar" class="fixed bottom-3 left-0 right-0 z-30 px-4 pointer-events-none hidden">
@@ -70,7 +65,7 @@
 
       <input id="customerName" type="text" class="w-full px-3.5 py-2.5 rounded-xl bg-stone-100 dark:bg-zinc-800 border border-stone-300 dark:border-zinc-700 text-sm outline-none focus:border-orange-500" />
       <input id="customerPhone" type="tel" class="w-full px-3.5 py-2.5 rounded-xl bg-stone-100 dark:bg-zinc-800 border border-stone-300 dark:border-zinc-700 text-sm outline-none focus:border-orange-500" />
-      <select id="branchSelect" class="w-full px-3.5 py-2.5 rounded-xl bg-stone-100 dark:bg-zinc-800 border border-stone-300 dark:border-zinc-700 text-sm outline-none focus:border-orange-500"></select>
+      <input id="customerAddress" type="text" class="w-full px-3.5 py-2.5 rounded-xl bg-stone-100 dark:bg-zinc-800 border border-stone-300 dark:border-zinc-700 text-sm outline-none focus:border-orange-500" />
 
       <div class="space-y-1.5">
         <button id="geoBtn" type="button" onclick="requestGeo()" class="w-full py-2.5 px-3.5 rounded-xl bg-stone-200/90 hover:bg-stone-300/80 dark:bg-zinc-800 dark:hover:bg-zinc-700 border border-stone-300 dark:border-zinc-700 text-xs font-bold flex items-center justify-center gap-2 transition"></button>
@@ -93,24 +88,24 @@
         loading: "Загрузка...",
         online: "Онлайн",
         offline: "Локальное меню",
-        branches: "Наши филиалы",
-        order: "Оформление заказа",
+        order: "Доставка заказа",
         namePh: "Ваше имя",
         phonePh: "Телефон (+998...)",
-        commentPh: "Комментарий к заказу",
+        addressPh: "Адрес доставки (улица, дом, кв.)",
+        commentPh: "Комментарий к доставке",
         geoBtn: "📍 Отправить геопозицию",
         geoLocating: "Определяем геопозицию...",
         geoAttached: "Геолокация прикреплена",
-        geoDenied: "Геолокация не получена. Разрешите доступ или укажите адрес в комментарии.",
+        geoDenied: "Геолокация не получена. Разрешите доступ или укажите адрес доставки.",
         add: "В корзину",
         sum: "сум",
         items: "позиций",
         total: "Итого",
         toOrder: "Заказать",
         emptyCart: "Добавьте хотя бы одно блюдо в корзину.",
-        fillFields: "Укажите имя и телефон.",
-        sendBtn: "Подтвердить заказ",
-        sentToTg: "Заказ передан в Telegram!",
+        fillFields: "Укажите имя, телефон и адрес доставки.",
+        sendBtn: "Подтвердить доставку",
+        sentToTg: "Заказ на доставку передан в Telegram!",
         openManager: "Заказ сформирован. Напишите менеджеру @"
       },
       uz: {
@@ -118,24 +113,24 @@
         loading: "Yuklanmoqda...",
         online: "Onlayn",
         offline: "Mahalliy menyu",
-        branches: "Bizning filiallar",
-        order: "Buyurtma berish",
+        order: "Yetkazib berish",
         namePh: "Ismingiz",
         phonePh: "Telefon (+998...)",
-        commentPh: "Buyurtmaga izoh",
+        addressPh: "Yetkazib berish manzili (ko'cha, uy, xonadon)",
+        commentPh: "Yetkazib berishga izoh",
         geoBtn: "📍 Geolokatsiyani yuborish",
         geoLocating: "Geolokatsiya aniqlanmoqda...",
         geoAttached: "Geolokatsiya biriktirildi",
-        geoDenied: "Geolokatsiya olinmadi. Ruxsat bering yoki manzilni izohda yozing.",
+        geoDenied: "Geolokatsiya olinmadi. Ruxsat bering yoki manzilni kiriting.",
         add: "Savatga",
         sum: "so'm",
         items: "ta mahsulot",
         total: "Jami",
         toOrder: "Buyurtma qilish",
         emptyCart: "Avval savatga kamida bitta taom qo'shing.",
-        fillFields: "Ism va telefon raqamini kiriting.",
-        sendBtn: "Buyurtmani tasdiqlash",
-        sentToTg: "Buyurtma Telegramga yuborildi!",
+        fillFields: "Ism, telefon va yetkazib berish manzilini kiriting.",
+        sendBtn: "Yetkazib berishni tasdiqlash",
+        sentToTg: "Yetkazib berish buyurtmasi Telegramga yuborildi!",
         openManager: "Buyurtma tayyor. Menejer bilan bog'laning @"
       }
     };
@@ -192,20 +187,6 @@
               image_url: ""
             }
           ]
-        }
-      ],
-      branches: [
-        {
-          name_ru: "Филиал №1 — Центр",
-          name_uz: "1-filial — Markaz",
-          address_ru: "ул. Амира Темура, 15",
-          address_uz: "Amir Temur ko'chasi, 15-uy"
-        },
-        {
-          name_ru: "Филиал №2 — Юнусабад",
-          name_uz: "2-filial — Yunusobod",
-          address_ru: "проспект Шахрисабз, 42",
-          address_uz: "Shahrisabz shoh ko'chasi, 42-uy"
         }
       ]
     };
@@ -375,10 +356,10 @@
         (lang === "uz" ? "bg-orange-600 text-white" : "text-stone-600 dark:text-stone-300");
 
       document.getElementById("statusBadge").textContent = isOnline ? t("online") : t("offline");
-      document.getElementById("branchesTitle").textContent = t("branches");
       document.getElementById("orderTitle").textContent = t("order");
       document.getElementById("customerName").placeholder = t("namePh");
       document.getElementById("customerPhone").placeholder = t("phonePh");
+      document.getElementById("customerAddress").placeholder = t("addressPh");
       document.getElementById("geoBtn").textContent = t("geoBtn");
       document.getElementById("customerComment").placeholder = t("commentPh");
       document.getElementById("submitOrderBtn").textContent = t("sendBtn");
@@ -387,7 +368,6 @@
       updateThemeIcon();
       renderCategories();
       renderMenu();
-      renderBranches();
       renderCartBar();
       renderOrderSummary();
     }
@@ -500,32 +480,6 @@
       });
     }
 
-    function renderBranches() {
-      const list = document.getElementById("branchesList");
-      const select = document.getElementById("branchSelect");
-      const prevVal = select.value;
-
-      list.innerHTML = "";
-      select.innerHTML = "";
-
-      (menuData.branches || []).forEach((br) => {
-        const name = pickText(br, "name");
-        const addr = pickText(br, "address");
-
-        const row = document.createElement("div");
-        row.className = "p-2.5 rounded-xl bg-stone-100 dark:bg-zinc-800/80";
-        row.innerHTML = `<div class="font-bold">${name}</div><div class="text-stone-500 dark:text-stone-400">${addr}</div>`;
-        list.appendChild(row);
-
-        const opt = document.createElement("option");
-        opt.value = name;
-        opt.textContent = `${name} (${addr})`;
-        select.appendChild(opt);
-      });
-
-      if (prevVal) select.value = prevVal;
-    }
-
     function renderCartBar() {
       const bar = document.getElementById("cartBar");
       let count = 0;
@@ -549,7 +503,7 @@
     function submitOrder() {
       const name = document.getElementById("customerName").value.trim();
       const phone = document.getElementById("customerPhone").value.trim();
-      const branch = document.getElementById("branchSelect").value;
+      const address = document.getElementById("customerAddress").value.trim();
       const comment = document.getElementById("customerComment").value.trim();
       const feedback = document.getElementById("orderFeedback");
 
@@ -559,7 +513,7 @@
         return;
       }
 
-      if (!name || !phone) {
+      if (!name || !phone || (!address && !geoData)) {
         feedback.className = "text-xs font-semibold text-center text-red-500";
         feedback.textContent = t("fillFields");
         return;
@@ -580,9 +534,10 @@
       });
 
       const payload = {
+        mode: "delivery",
         name,
         phone,
-        branch,
+        address,
         comment,
         location: geoData,
         total,
@@ -598,10 +553,10 @@
 
       const manager = menuData.manager || "Ermatov2012";
       const lines = [
-        `DR_TABAKA`,
+        `DR_TABAKA (Доставка)`,
         `Имя: ${name}`,
         `Телефон: ${phone}`,
-        `Филиал: ${branch}`,
+        address ? `Адрес: ${address}` : "",
         ...items.map((x) => `• ${x.name} x${x.qty} = ${x.total}`),
         `Итого: ${total}`,
         geoData ? `Гео: ${geoData.maps_url}` : "",
