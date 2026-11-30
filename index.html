@@ -71,6 +71,12 @@
       <input id="customerName" type="text" class="w-full px-3.5 py-2.5 rounded-xl bg-stone-100 dark:bg-zinc-800 border border-stone-300 dark:border-zinc-700 text-sm outline-none focus:border-orange-500" />
       <input id="customerPhone" type="tel" class="w-full px-3.5 py-2.5 rounded-xl bg-stone-100 dark:bg-zinc-800 border border-stone-300 dark:border-zinc-700 text-sm outline-none focus:border-orange-500" />
       <select id="branchSelect" class="w-full px-3.5 py-2.5 rounded-xl bg-stone-100 dark:bg-zinc-800 border border-stone-300 dark:border-zinc-700 text-sm outline-none focus:border-orange-500"></select>
+
+      <div class="space-y-1.5">
+        <button id="geoBtn" type="button" onclick="requestGeo()" class="w-full py-2.5 px-3.5 rounded-xl bg-stone-200/90 hover:bg-stone-300/80 dark:bg-zinc-800 dark:hover:bg-zinc-700 border border-stone-300 dark:border-zinc-700 text-xs font-bold flex items-center justify-center gap-2 transition"></button>
+        <div id="geoStatus" class="text-[11px] text-stone-500 dark:text-stone-400 px-1"></div>
+      </div>
+
       <input id="customerComment" type="text" class="w-full px-3.5 py-2.5 rounded-xl bg-stone-100 dark:bg-zinc-800 border border-stone-300 dark:border-zinc-700 text-sm outline-none focus:border-orange-500" />
 
       <button id="submitOrderBtn" type="button" onclick="submitOrder()" class="w-full py-3 rounded-xl bg-orange-600 hover:bg-orange-500 active:scale-[0.99] text-white font-extrabold text-sm shadow-lg shadow-orange-600/25 transition"></button>
@@ -92,6 +98,10 @@
         namePh: "Ваше имя",
         phonePh: "Телефон (+998...)",
         commentPh: "Комментарий к заказу",
+        geoBtn: "📍 Отправить геопозицию",
+        geoLocating: "Определяем геопозицию...",
+        geoAttached: "Геолокация прикреплена",
+        geoDenied: "Геолокация не получена. Разрешите доступ или укажите адрес в комментарии.",
         add: "В корзину",
         sum: "сум",
         items: "позиций",
@@ -113,6 +123,10 @@
         namePh: "Ismingiz",
         phonePh: "Telefon (+998...)",
         commentPh: "Buyurtmaga izoh",
+        geoBtn: "📍 Geolokatsiyani yuborish",
+        geoLocating: "Geolokatsiya aniqlanmoqda...",
+        geoAttached: "Geolokatsiya biriktirildi",
+        geoDenied: "Geolokatsiya olinmadi. Ruxsat bering yoki manzilni izohda yozing.",
         add: "Savatga",
         sum: "so'm",
         items: "ta mahsulot",
@@ -200,6 +214,7 @@
     let activeCategoryId = "all";
     let menuData = FALLBACK_MENU;
     let isOnline = false;
+    let geoData = null;
     const cart = new Map();
     const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
 
@@ -239,6 +254,37 @@
 
     function formatPrice(num) {
       return Number(num || 0).toLocaleString("ru-RU") + " " + t("sum");
+    }
+
+    function requestGeo() {
+      const geoStatus = document.getElementById("geoStatus");
+      if (!navigator.geolocation) {
+        geoStatus.className = "text-[11px] text-red-500 px-1";
+        geoStatus.textContent = t("geoDenied");
+        return;
+      }
+
+      geoStatus.className = "text-[11px] text-stone-500 dark:text-stone-400 px-1";
+      geoStatus.textContent = t("geoLocating");
+
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const lat = Number(pos.coords.latitude.toFixed(6));
+          const lon = Number(pos.coords.longitude.toFixed(6));
+          geoData = {
+            lat,
+            lon,
+            maps_url: `https://maps.google.com/?q=${lat},${lon}`
+          };
+          geoStatus.className = "text-[11px] text-emerald-600 dark:text-emerald-400 font-medium px-1";
+          geoStatus.innerHTML = `${t("geoAttached")}: <a href="${geoData.maps_url}" target="_blank" class="underline">${lat}, ${lon}</a>`;
+        },
+        () => {
+          geoStatus.className = "text-[11px] text-red-500 px-1";
+          geoStatus.textContent = t("geoDenied");
+        },
+        { enableHighAccuracy: true, timeout: 10000 }
+      );
     }
 
     function toggleTheme() {
@@ -333,6 +379,7 @@
       document.getElementById("orderTitle").textContent = t("order");
       document.getElementById("customerName").placeholder = t("namePh");
       document.getElementById("customerPhone").placeholder = t("phonePh");
+      document.getElementById("geoBtn").textContent = t("geoBtn");
       document.getElementById("customerComment").placeholder = t("commentPh");
       document.getElementById("submitOrderBtn").textContent = t("sendBtn");
       document.getElementById("goOrderBtn").textContent = t("toOrder");
@@ -537,6 +584,7 @@
         phone,
         branch,
         comment,
+        location: geoData,
         total,
         items
       };
@@ -556,6 +604,7 @@
         `Филиал: ${branch}`,
         ...items.map((x) => `• ${x.name} x${x.qty} = ${x.total}`),
         `Итого: ${total}`,
+        geoData ? `Гео: ${geoData.maps_url}` : "",
         comment ? `Комментарий: ${comment}` : ""
       ].filter(Boolean);
 
