@@ -47,16 +47,6 @@
       <h2 id="branchesTitle" class="text-sm font-extrabold uppercase tracking-wide text-orange-600 dark:text-orange-400"></h2>
       <div id="branchesList" class="space-y-2 text-xs"></div>
     </section>
-
-    <section class="bg-white dark:bg-zinc-900/90 rounded-2xl p-4 border border-stone-200 dark:border-zinc-800 shadow-sm space-y-3">
-      <h2 id="orderTitle" class="text-sm font-extrabold uppercase tracking-wide text-orange-600 dark:text-orange-400"></h2>
-      <input id="customerName" type="text" class="w-full px-3.5 py-2.5 rounded-xl bg-stone-100 dark:bg-zinc-800 border border-stone-300 dark:border-zinc-700 text-sm outline-none focus:border-orange-500" />
-      <input id="customerPhone" type="tel" class="w-full px-3.5 py-2.5 rounded-xl bg-stone-100 dark:bg-zinc-800 border border-stone-300 dark:border-zinc-700 text-sm outline-none focus:border-orange-500" />
-      <select id="branchSelect" class="w-full px-3.5 py-2.5 rounded-xl bg-stone-100 dark:bg-zinc-800 border border-stone-300 dark:border-zinc-700 text-sm outline-none focus:border-orange-500"></select>
-      <input id="customerComment" type="text" class="w-full px-3.5 py-2.5 rounded-xl bg-stone-100 dark:bg-zinc-800 border border-stone-300 dark:border-zinc-700 text-sm outline-none focus:border-orange-500" />
-      <button id="submitOrderBtn" type="button" onclick="submitOrder()" class="w-full py-3 rounded-xl bg-orange-600 hover:bg-orange-500 active:scale-[0.99] text-white font-extrabold text-sm shadow-lg shadow-orange-600/25 transition"></button>
-      <div id="orderFeedback" class="text-xs font-medium text-center"></div>
-    </section>
   </main>
 
   <div id="cartBar" class="fixed bottom-3 left-0 right-0 z-30 px-4 pointer-events-none hidden">
@@ -65,7 +55,26 @@
         <div id="cartCountLabel" class="text-xs text-stone-300"></div>
         <div id="cartTotalLabel" class="text-base font-black text-orange-400"></div>
       </div>
-      <a href="#orderTitle" id="goOrderBtn" class="px-4 py-2 rounded-xl bg-orange-600 hover:bg-orange-500 text-xs font-extrabold whitespace-nowrap"></a>
+      <button type="button" onclick="openOrderModal()" id="goOrderBtn" class="px-4 py-2.5 rounded-xl bg-orange-600 hover:bg-orange-500 text-xs font-extrabold whitespace-nowrap transition"></button>
+    </div>
+  </div>
+
+  <div id="orderModal" class="fixed inset-0 z-40 bg-black/65 backdrop-blur-xs hidden items-end sm:items-center justify-center p-4" onclick="handleBackdropClick(event)">
+    <div class="w-full max-w-md bg-white dark:bg-zinc-900 border border-stone-200 dark:border-zinc-800 rounded-3xl p-4 shadow-2xl space-y-3 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-stone-200 dark:border-zinc-800 pb-2.5">
+        <h2 id="orderTitle" class="text-sm font-extrabold uppercase tracking-wide text-orange-600 dark:text-orange-400"></h2>
+        <button type="button" onclick="closeOrderModal()" class="w-8 h-8 rounded-xl bg-stone-100 dark:bg-zinc-800 text-sm font-bold flex items-center justify-center">✕</button>
+      </div>
+
+      <div id="orderItemsSummary" class="bg-stone-100 dark:bg-zinc-800/80 rounded-2xl p-3 space-y-1.5 text-xs"></div>
+
+      <input id="customerName" type="text" class="w-full px-3.5 py-2.5 rounded-xl bg-stone-100 dark:bg-zinc-800 border border-stone-300 dark:border-zinc-700 text-sm outline-none focus:border-orange-500" />
+      <input id="customerPhone" type="tel" class="w-full px-3.5 py-2.5 rounded-xl bg-stone-100 dark:bg-zinc-800 border border-stone-300 dark:border-zinc-700 text-sm outline-none focus:border-orange-500" />
+      <select id="branchSelect" class="w-full px-3.5 py-2.5 rounded-xl bg-stone-100 dark:bg-zinc-800 border border-stone-300 dark:border-zinc-700 text-sm outline-none focus:border-orange-500"></select>
+      <input id="customerComment" type="text" class="w-full px-3.5 py-2.5 rounded-xl bg-stone-100 dark:bg-zinc-800 border border-stone-300 dark:border-zinc-700 text-sm outline-none focus:border-orange-500" />
+
+      <button id="submitOrderBtn" type="button" onclick="submitOrder()" class="w-full py-3 rounded-xl bg-orange-600 hover:bg-orange-500 active:scale-[0.99] text-white font-extrabold text-sm shadow-lg shadow-orange-600/25 transition"></button>
+      <div id="orderFeedback" class="text-xs font-medium text-center"></div>
     </div>
   </div>
 
@@ -87,10 +96,10 @@
         sum: "сум",
         items: "позиций",
         total: "Итого",
-        toOrder: "К заказу",
+        toOrder: "Заказать",
         emptyCart: "Добавьте хотя бы одно блюдо в корзину.",
         fillFields: "Укажите имя и телефон.",
-        sendBtn: "Отправить заказ",
+        sendBtn: "Подтвердить заказ",
         sentToTg: "Заказ передан в Telegram!",
         openManager: "Заказ сформирован. Напишите менеджеру @"
       },
@@ -108,10 +117,10 @@
         sum: "so'm",
         items: "ta mahsulot",
         total: "Jami",
-        toOrder: "Buyurtmaga",
+        toOrder: "Buyurtma qilish",
         emptyCart: "Avval savatga kamida bitta taom qo'shing.",
         fillFields: "Ism va telefon raqamini kiriting.",
-        sendBtn: "Buyurtma yuborish",
+        sendBtn: "Buyurtmani tasdiqlash",
         sentToTg: "Buyurtma Telegramga yuborildi!",
         openManager: "Buyurtma tayyor. Menejer bilan bog'laning @"
       }
@@ -219,6 +228,15 @@
       return obj[field + "_" + lang] || obj[field + "_ru"] || obj[field + "_uz"] || "";
     }
 
+    function resolveImageUrl(url) {
+      if (!url) return "";
+      const clean = String(url).trim();
+      if (!clean) return "";
+      if (clean.startsWith("http://") || clean.startsWith("https://")) return clean;
+      if (clean.startsWith("/")) return BACKEND_URL + clean;
+      return BACKEND_URL + "/" + clean;
+    }
+
     function formatPrice(num) {
       return Number(num || 0).toLocaleString("ru-RU") + " " + t("sum");
     }
@@ -256,6 +274,50 @@
       }
       renderMenu();
       renderCartBar();
+      renderOrderSummary();
+      if (cart.size === 0) closeOrderModal();
+    }
+
+    function openOrderModal() {
+      if (cart.size === 0) return;
+      document.getElementById("orderFeedback").textContent = "";
+      renderOrderSummary();
+      const modal = document.getElementById("orderModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeOrderModal() {
+      const modal = document.getElementById("orderModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function handleBackdropClick(e) {
+      if (e.target && e.target.id === "orderModal") {
+        closeOrderModal();
+      }
+    }
+
+    function renderOrderSummary() {
+      const box = document.getElementById("orderItemsSummary");
+      if (!box) return;
+      box.innerHTML = "";
+      let total = 0;
+
+      cart.forEach(({ item, qty }) => {
+        const lineTotal = Number(item.price || 0) * qty;
+        total += lineTotal;
+        const row = document.createElement("div");
+        row.className = "flex items-center justify-between gap-2";
+        row.innerHTML = `<span class="truncate font-medium">${pickText(item, "name")} × ${qty}</span><span class="font-bold text-orange-600 dark:text-orange-400 shrink-0">${formatPrice(lineTotal)}</span>`;
+        box.appendChild(row);
+      });
+
+      const totalRow = document.createElement("div");
+      totalRow.className = "pt-1.5 mt-1.5 border-t border-stone-200 dark:border-zinc-700 flex items-center justify-between font-extrabold";
+      totalRow.innerHTML = `<span>${t("total")}</span><span class="text-orange-600 dark:text-orange-400">${formatPrice(total)}</span>`;
+      box.appendChild(totalRow);
     }
 
     function renderAll() {
@@ -280,6 +342,7 @@
       renderMenu();
       renderBranches();
       renderCartBar();
+      renderOrderSummary();
     }
 
     function renderCategories() {
@@ -323,8 +386,19 @@
           const card = document.createElement("div");
           card.className = "bg-white dark:bg-zinc-900/90 rounded-2xl p-3.5 border border-stone-200 dark:border-zinc-800 shadow-sm flex items-start justify-between gap-3";
 
+          const imgSrc = resolveImageUrl(item.image_url);
+          if (imgSrc) {
+            const thumb = document.createElement("img");
+            thumb.src = imgSrc;
+            thumb.alt = pickText(item, "name");
+            thumb.loading = "lazy";
+            thumb.className = "w-20 h-20 rounded-xl object-cover shrink-0 bg-stone-200 dark:bg-zinc-800";
+            thumb.onerror = () => thumb.remove();
+            card.appendChild(thumb);
+          }
+
           const left = document.createElement("div");
-          left.className = "space-y-1 flex-1";
+          left.className = "space-y-1 flex-1 min-w-0";
 
           const title = document.createElement("div");
           title.className = "font-bold text-sm leading-snug";
