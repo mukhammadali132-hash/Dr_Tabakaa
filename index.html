@@ -103,10 +103,9 @@
         total: "Итого",
         toOrder: "Заказать",
         emptyCart: "Добавьте хотя бы одно блюдо в корзину.",
-        fillFields: "Укажите имя, телефон и адрес доставки.",
+        fillFields: "Укажите имя, телефон и адрес доставки или геопозицию.",
         sendBtn: "Подтвердить доставку",
-        sentToTg: "Заказ на доставку передан в Telegram!",
-        openManager: "Заказ сформирован. Напишите менеджеру @"
+        openManager: "Открываем чат с менеджером @"
       },
       uz: {
         allCategories: "Barcha taomlar",
@@ -128,10 +127,9 @@
         total: "Jami",
         toOrder: "Buyurtma qilish",
         emptyCart: "Avval savatga kamida bitta taom qo'shing.",
-        fillFields: "Ism, telefon va yetkazib berish manzilini kiriting.",
+        fillFields: "Ism, telefon va yetkazib berish manzilini yoki geolokatsiyani kiriting.",
         sendBtn: "Yetkazib berishni tasdiqlash",
-        sentToTg: "Yetkazib berish buyurtmasi Telegramga yuborildi!",
-        openManager: "Buyurtma tayyor. Menejer bilan bog'laning @"
+        openManager: "Menejer chatiga o'tilmoqda @"
       }
     };
 
@@ -533,25 +531,7 @@
         });
       });
 
-      const payload = {
-        mode: "delivery",
-        name,
-        phone,
-        address,
-        comment,
-        location: geoData,
-        total,
-        items
-      };
-
-      if (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) {
-        tg.sendData(JSON.stringify(payload));
-        feedback.className = "text-xs font-semibold text-center text-emerald-500";
-        feedback.textContent = t("sentToTg");
-        return;
-      }
-
-      const manager = menuData.manager || "Ermatov2012";
+      const manager = (menuData.manager || "Ermatov2012").replace(/^@/, "");
       const lines = [
         `DR_TABAKA (Доставка)`,
         `Имя: ${name}`,
@@ -565,7 +545,13 @@
 
       const url = `https://t.me/${manager}?text=${encodeURIComponent(lines.join("\n"))}`;
       feedback.className = "text-xs font-semibold text-center text-orange-500";
-      feedback.innerHTML = `${t("openManager")}${manager} — <a href="${url}" target="_blank" class="underline font-bold">Telegram</a>`;
+      feedback.innerHTML = `${t("openManager")}${manager} — <a href="${url}" target="_blank" rel="noopener noreferrer" class="underline font-bold">Telegram</a>`;
+
+      if (tg && typeof tg.openTelegramLink === "function") {
+        tg.openTelegramLink(url);
+      } else {
+        window.open(url, "_blank", "noopener,noreferrer");
+      }
     }
 
     async function loadMenu() {
